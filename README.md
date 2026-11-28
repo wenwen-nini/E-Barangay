@@ -15,8 +15,8 @@ Second Step:
 
     Run the frontend using port 5500
     
-    For Laptop: Open your browser and enter this in your browser url address: "http://localhost:5500/"
+    For Laptop: Run frontend in VS Code first to initialize the port 5500 then open your browser and enter this in your browser url address: "http://localhost:5500/"
     
-    For Mobile: Open your browser and enter the ipv4 address of the host device (laptop) (e.g. http://192.168.1.22:5500/)
+    For Mobile: The port 5500 should initialized first before opening your browser and enter the ipv4 address of the host device (laptop) (e.g. http://192.168.1.22:5500/)
 
         Note: IPv4 Address of the host device may vary depending on which wifi is the device connected.
