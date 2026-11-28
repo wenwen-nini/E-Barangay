@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
@@ -18,13 +19,29 @@ const {
 
 const app = express();
 
-const allowedOrigins = [
-    "http://127.0.0.1:5500",
-    "http://192.168.1.22:5500"
+// Dynamic CORS configuration
+const allowedOriginPatterns = [
+    /^http:\/\/localhost:5500$/,
+    /^http:\/\/127\.0\.0\.1:5500$/,
+    /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/
 ];
 
 app.use(cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+        if (!origin) {
+            return callback(null, true);
+        }
+
+        const isAllowed = allowedOriginPatterns.some(pattern =>
+            pattern.test(origin)
+        );
+
+        if (isAllowed) {
+            return callback(null, true);
+        }
+
+        return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true
 }));
 
@@ -52,7 +69,7 @@ app.use(
     express.static(path.join(__dirname, "uploads/profile-images"))
 );
 
-// 5. Routes
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/documents", documentRoutes);
@@ -60,6 +77,5 @@ app.use("/api/requests", requestRoutes);
 app.use("/api/announcements", announcementRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/reports", reportRoutes);
-
 
 module.exports = app;

@@ -68,6 +68,12 @@ const statusTransitions = {
     Released: [],
     Cancelled: []
 };
+const defaultStatusRemarks = {
+    "Under Review": "Staff has started reviewing your request.",
+    Approved: "All submitted requirements have been verified.",
+    Rejected: "Please contact the barangay office for more information about this decision.",
+    Returned: "Please correct and resubmit the requirements marked Needs Correction."
+};
 
 const documentNames = [...new Set(requestData.map(item => item.document_name))].sort();
 documentNames.forEach(name => {
@@ -173,6 +179,7 @@ function getRequestRequirements(request) {
 
 function renderRequirementCards(request) {
     const requestRequirements = getRequestRequirements(request);
+    const canVerifyRequirements = request.status === "Under Review";
 
     if (!requestRequirements.length) {
         return `<p class="review-empty-requirements">No requirements are configured for this document.</p>`;
@@ -230,37 +237,42 @@ function renderRequirementCards(request) {
                             View requirement
                         </button>
 
-                        <div class="review-verification-controls">
-                            <label>
-                                Staff remarks
-                                <textarea
-                                    class="requirement-staff-remarks"
-                                    data-upload-id="${upload.uploaded_requirement_id}"
-                                    placeholder="Explain what needs correction, if any."
-                                    rows="2"
-                                >${upload.staff_remarks || ""}</textarea>
-                            </label>
+                        ${canVerifyRequirements
+                            ? `
+                                <div class="review-verification-controls">
+                                    <label>
+                                        Staff remarks
+                                        <textarea
+                                            class="requirement-staff-remarks"
+                                            data-upload-id="${upload.uploaded_requirement_id}"
+                                            placeholder="Explain what needs correction, if any."
+                                            rows="2"
+                                        >${upload.staff_remarks || ""}</textarea>
+                                    </label>
 
-                            <div class="review-verification-actions">
-                                <button
-                                    type="button"
-                                    class="verify-requirement-button"
-                                    data-upload-id="${upload.uploaded_requirement_id}"
-                                    data-verification-status="Accepted"
-                                >
-                                    Accept
-                                </button>
+                                    <div class="review-verification-actions">
+                                        <button
+                                            type="button"
+                                            class="verify-requirement-button"
+                                            data-upload-id="${upload.uploaded_requirement_id}"
+                                            data-verification-status="Accepted"
+                                        >
+                                            Accept
+                                        </button>
 
-                                <button
-                                    type="button"
-                                    class="verify-requirement-button"
-                                    data-upload-id="${upload.uploaded_requirement_id}"
-                                    data-verification-status="Needs Correction"
-                                >
-                                    Needs Correction
-                                </button>
-                            </div>
-                        </div>
+                                        <button
+                                            type="button"
+                                            class="verify-requirement-button"
+                                            data-upload-id="${upload.uploaded_requirement_id}"
+                                            data-verification-status="Needs Correction"
+                                        >
+                                            Needs Correction
+                                        </button>
+                                    </div>
+                                </div>
+                            `
+                            : `<p class="review-verification-pending">Move this request to Under Review before verifying uploaded requirements.</p>`
+                        }
                     `
                     : `<p class="review-missing-file">Missing · No file attached</p>`
                 }
@@ -350,6 +362,43 @@ function hasUnverifiedUploadedRequirements(request) {
     );
 }
 
+function hasRequirementsNeedingCorrection(request) {
+    return getRequestRequirements(request).some(({ upload }) =>
+        upload?.verification_status === "Needs Correction"
+    );
+}
+
+function getAvailableStatuses(request) {
+    const statuses = statusTransitions[request.status] || [];
+
+    if (
+        request.status === "Under Review" &&
+        !hasRequirementsNeedingCorrection(request)
+    ) {
+        return [];
+    }
+
+    return statuses;
+}
+
+function getReviewGuidance(request) {
+    if (request.status === "Pending") {
+        return "Move this request to Under Review to begin processing.";
+    }
+
+    if (request.status === "Under Review") {
+        return hasRequirementsNeedingCorrection(request)
+            ? "You can return, approve, or reject this request."
+            : "Mark at least one uploaded requirement as Needs Correction before returning this request.";
+    }
+
+    if (request.status === "Returned") {
+        return "Waiting for the resident to submit corrected requirements.";
+    }
+
+    return "This request is no longer available for review.";
+}
+
 function checkReviewChanges() {
     if (!selectedRequest) return;
 
@@ -421,8 +470,7 @@ async function openReviewModal(requestId) {
 
         currentStatusInput.value = selectedRequest.status;
 
-        const availableStatuses =
-            statusTransitions[selectedRequest.status] || [];
+        const availableStatuses = getAvailableStatuses(selectedRequest);
 
         newStatusSelect.innerHTML = availableStatuses
             .map(status => `
@@ -451,14 +499,7 @@ async function openReviewModal(requestId) {
         saveReviewButton.disabled = true;
         checkReviewChanges();
 
-        approvalNotice.textContent =
-            selectedRequest.status === "Pending"
-                ? "Move this request to Under Review to begin processing."
-                : isUnderReview
-                    ? "You can return, approve, or reject this request."
-                    : selectedRequest.status === "Returned"
-                        ? "Waiting for the resident to submit corrected requirements."
-                        : "This request is no longer available for review.";
+        approvalNotice.textContent = getReviewGuidance(selectedRequest);
 
         const hasUnverifiedRequirements =
             hasUnverifiedUploadedRequirements(selectedRequest);
@@ -550,21 +591,10 @@ async function saveReview(status) {
     if (!selectedRequest || !reviewForm.reportValidity()) return;
 
     const requestId = selectedRequest.request_id;
-    const remarks = staffRemarksInput.value.trim();
-
-    if (
-        (status === "Returned" || status === "Rejected") &&
-        !remarks
-    ) {
-        showNotice(
-            status === "Returned"
-                ? "Please provide remarks explaining what needs to be corrected."
-                : "Please provide remarks explaining why this request is rejected."
-        );
-
-        staffRemarksInput.focus();
-        return;
-    }
+    const remarks = staffRemarksInput.value.trim()
+        || defaultStatusRemarks[status]
+        || "";
+    staffRemarksInput.value = remarks;
 
     try {
         saveReviewButton.disabled = true;
@@ -583,11 +613,10 @@ async function saveReview(status) {
             throw new Error("Invalid request status.");
         }
 
-        const updatedRequest = await getStaffRequestDetails(requestId);
-
         selectedRequest = {
             ...selectedRequest,
-            ...updatedRequest
+            status,
+            remarks
         };
 
         const requestIndex = requestData.findIndex(
@@ -597,12 +626,17 @@ async function saveReview(status) {
         if (requestIndex !== -1) {
             requestData[requestIndex] = {
                 ...requestData[requestIndex],
-                ...updatedRequest
+                status,
+                remarks
             };
         }
 
         reviewModal.close();
         renderTable();
+        showNotice(
+            `Request status updated to ${requestStatusConfig[status]?.label || status}.`,
+            "success"
+        );
 
     } catch (error) {
         console.error("Save request review error:", error);
@@ -658,6 +692,10 @@ reviewRequirementsList.addEventListener("click", async event => {
 
     if (verifyButton) {
         if (!selectedRequest) return;
+        if (selectedRequest.status !== "Under Review") {
+            showNotice("Move this request to Under Review before verifying uploaded requirements.");
+            return;
+        }
 
         const uploadId = Number(verifyButton.dataset.uploadId);
         const verificationStatus = verifyButton.dataset.verificationStatus;
@@ -710,6 +748,25 @@ reviewRequirementsList.addEventListener("click", async event => {
                 uploadedRequirement.verification_status = verificationStatus;
                 uploadedRequirement.staff_remarks = remarks || null;
             }
+
+            const availableStatuses = getAvailableStatuses(selectedRequest);
+            const selectedStatus = newStatusSelect.value;
+            newStatusSelect.innerHTML = availableStatuses
+                .map(status => `
+                    <option value="${status}">
+                        ${requestStatusConfig[status]?.label || status}
+                    </option>
+                `)
+                .join("");
+            newStatusSelect.disabled = availableStatuses.length === 0;
+            if (availableStatuses.length > 0) {
+                newStatusSelect.value = availableStatuses.includes(selectedStatus)
+                    ? selectedStatus
+                    : availableStatuses[0];
+            }
+            saveReviewButton.hidden = availableStatuses.length === 0;
+            approvalNotice.textContent = getReviewGuidance(selectedRequest);
+            checkReviewChanges();
 
             // Refresh the requirement cards
             reviewRequirementsList.innerHTML =

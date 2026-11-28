@@ -10,3 +10,5 @@ backend/node_modules/
 
 # Uploaded files
 backend/uploads/
+
+*_backup*.sql
