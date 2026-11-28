@@ -11,6 +11,8 @@ First Step:
     
         - This allows the database and backend to run in port 3000
 
+        - Run database first then the backend
+
 Second Step:
 
     Run the frontend using port 5500
