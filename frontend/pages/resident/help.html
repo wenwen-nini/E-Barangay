@@ -24,7 +24,7 @@
             <div class="search-card">
                 <div class="search-form">
                     <label for="search">Search resident help</label>
-                    <input type="text" id="search" name="search" placeholder="Search topics e.g. missing documents or request status">
+                    <input type="search" id="search" name="search" placeholder="Search topics e.g. missing documents or request status">
                 </div>
                 <div>
                     <h3>Not sure where to start?</h3>
@@ -35,6 +35,7 @@
         <section class="help-guidance-container">
             <h2>How can we help you?</h2>
             <div id="help-card-container" class="help-card-container"></div>
+            <p id="help-topics-empty" class="help-empty-state" role="status" hidden>No help topics match your search.</p>
         </section>
         <section class="frequently-asked-container">
             <div class="fqa-title">
@@ -53,6 +54,7 @@
                 <h3>Can I follow up or cancel a pending request?</h3>
                 <p>Open the pending request in My Request. Use Follow up to send a clear message, or Cancel Pending Request if you no longer need it. Review the confirmation before cancelling. If an action is unavailable or you need to correct submitted details, contact the barangay rather than submitting a duplicate request.</p>
             </div>
+            <p id="help-faq-empty" class="help-empty-state" role="status" hidden>No FAQs match your search.</p>
         </section>
         <section class="need-more-help">
             <div class="need-help-title">

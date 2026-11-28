@@ -932,17 +932,10 @@ async function rejectRequest(req, res) {
             });
         }
 
-        if (!remarks || !remarks.trim()) {
-            return res.status(400).json({
-                success: false,
-                message: "Rejection remarks are required."
-            });
-        }
-
         await requestModel.rejectRequest(
             requestId,
             userId,
-            remarks.trim()
+            remarks?.trim() || null
         );
 
         return res.status(200).json({
@@ -988,17 +981,10 @@ async function returnRequest(req, res) {
             });
         }
 
-        if (!remarks || !remarks.trim()) {
-            return res.status(400).json({
-                success: false,
-                message: "Return remarks are required."
-            });
-        }
-
         await requestModel.returnRequest(
             requestId,
             userId,
-            remarks.trim()
+            remarks?.trim() || null
         );
 
         return res.status(200).json({
@@ -1017,6 +1003,13 @@ async function returnRequest(req, res) {
         }
 
         if (error.code === "INVALID_REQUEST_STATUS") {
+            return res.status(409).json({
+                success: false,
+                message: error.message
+            });
+        }
+
+        if (error.code === "NO_REQUIREMENTS_NEED_CORRECTION") {
             return res.status(409).json({
                 success: false,
                 message: error.message
@@ -1064,6 +1057,8 @@ async function verifyRequirement(req, res) {
             INVALID_VERIFICATION_STATUS: 400,
             REQUIREMENT_REMARKS_REQUIRED: 400,
             STAFF_NOT_FOUND: 403,
+            REQUEST_NOT_FOUND: 404,
+            REQUEST_NOT_UNDER_REVIEW: 409,
             UPLOADED_REQUIREMENT_NOT_FOUND: 404
         };
 

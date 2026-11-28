@@ -46,6 +46,37 @@ body {
     font-family: var(--font-family);
 }
 
+@keyframes page-content-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body:not(.no-page-entrance) > .hero-wrapper,
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :not(.portal-page-skeleton) {
+    animation: page-content-enter 420ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(2) { animation-delay: 60ms; }
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(3) { animation-delay: 120ms; }
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(4) { animation-delay: 180ms; }
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(5) { animation-delay: 240ms; }
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(6) { animation-delay: 300ms; }
+body:not(.no-page-entrance) main:not(.portal-main-loading) > :nth-child(7) { animation-delay: 360ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    body:not(.no-page-entrance) > .hero-wrapper,
+    body:not(.no-page-entrance) main:not(.portal-main-loading) > :not(.portal-page-skeleton) {
+        animation: none;
+    }
+}
+
 main.portal-main-loading {
     position: relative;
     isolation: isolate;

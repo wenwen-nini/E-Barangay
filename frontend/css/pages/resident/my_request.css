@@ -148,6 +148,7 @@ header button:active {
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
+    padding-top: 0.5rem;
 }
 
 .request-list-layout.no-results {
@@ -194,11 +195,13 @@ header button:active {
     border-radius: 16px;
     width: 100%;
     cursor: pointer;
+    transition: transform 0.3s ease;
 }
 
 .request-card:hover,
 .request-card.active {
     border-color: #D4AF37;
+    transform: translateY(-2px);
 }
 
 .name-status-line {

@@ -1,5 +1,16 @@
 import { API_BASE_URL } from "../config/apiConfig.js";
 
+export async function getPublicDocuments() {
+    const response = await fetch(`${API_BASE_URL}/documents/public`);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Unable to retrieve public documents.");
+    }
+
+    return data.documents;
+}
+
 // Retrieve all documents with their requirements
 export async function getDocuments() {
     const response = await fetch(`${API_BASE_URL}/documents/`, {

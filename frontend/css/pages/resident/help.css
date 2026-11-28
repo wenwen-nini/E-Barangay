@@ -130,6 +130,22 @@ header {
     padding-bottom: 16px;
     text-decoration: none;
     color: var(--primary-color);
+    transition: transform 0.3s ease;
+}
+
+.help-card:hover {
+    transform: translateY(-2px);
+}
+
+.help-card:hover,
+.help-card:focus-visible {
+    border-color: var(--tertiary-color);
+}
+
+.help-empty-state {
+    color: #5D6E84;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
 .help-card-header {

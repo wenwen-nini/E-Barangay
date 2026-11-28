@@ -33,6 +33,24 @@ async function getAllDocuments(req, res) {
     }
 }
 
+async function getPublicDocuments(req, res) {
+    try {
+        const documents = await documentModel.getPublicDocuments(pool);
+
+        res.status(200).json({
+            success: true,
+            documents
+        });
+    } catch (error) {
+        console.error("Get public documents error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to retrieve public documents"
+        });
+    }
+}
+
 async function getAvailableDocuments(req, res) {
     try {
         const [documents] = await pool.query(
@@ -746,6 +764,7 @@ function deleteDocumentPreview(imagePath) {
 
 module.exports = {
     getAllDocuments,
+    getPublicDocuments,
     getAvailableDocuments,
     getDocumentDetails,
     addDocument,

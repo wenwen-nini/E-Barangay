@@ -9,6 +9,8 @@ const {
     requireRole
 } = require("../middleware/authMiddleware.js");
 
+router.get("/public", documentController.getPublicDocuments);
+
 // Add document route
 router.post(
     "/",

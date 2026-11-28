@@ -25,7 +25,7 @@
             <div class="search-card">
                 <div class="search-form">
                     <label for="search">Search staff help</label>
-                    <input type="text" id="search" name="search" placeholder="Search topics e.g. request status or document release">
+                    <input type="search" id="search" name="search" placeholder="Search topics e.g. request status or document release">
                 </div>
                 <div>
                     <h3>Not sure where to start?</h3>
@@ -36,6 +36,7 @@
         <section class="help-guidance-container">
             <h2>How can we help you?</h2>
             <div id="help-card-container" class="help-card-container"></div>
+            <p id="help-topics-empty" class="help-empty-state" role="status" hidden>No help topics match your search.</p>
         </section>
         <section class="frequently-asked-container">
             <div class="fqa-title">
@@ -50,6 +51,7 @@
                 <h3>When should I record a document as released?</h3>
                 <p>In Document Release, confirm the approved request and verify the recipient and pickup details according to barangay procedure. Record the release only after the document has been handed over.</p>
             </div>
+            <p id="help-faq-empty" class="help-empty-state" role="status" hidden>No FAQs match your search.</p>
         </section>
         <section class="need-more-help">
             <div class="need-help-title">

@@ -17,6 +17,20 @@ async function getAllDocuments(connection = pool) {
     return rows;
 }
 
+async function getPublicDocuments(connection = pool) {
+    const [rows] = await connection.query(
+        `SELECT
+            document_id,
+            document_name,
+            description
+        FROM Document
+        ORDER BY document_name ASC
+        LIMIT 6`
+    );
+
+    return rows;
+}
+
 // Retrieve Available Documents
 async function getDocumentById(connection = pool, documentId) {
     const [rows] = await connection.query(
@@ -128,6 +142,7 @@ async function deleteDocument(documentId) {
 
 module.exports = {
     getAllDocuments,
+    getPublicDocuments,
     getDocumentById,
     addDocument,
     updateDocument,

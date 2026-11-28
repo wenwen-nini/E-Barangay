@@ -368,13 +368,25 @@ body {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 32px;
-    margin: 0% 5vw;
+    margin: 2% 5vw;
+}
+
+.document-load-message {
+    grid-column: 1 / -1;
+    color: var(--primary-color);
 }
 
 .document-card {
     padding: 48px 32px 64px;
     border-radius: 16px;
     background-color: var(--primary-color);
+}
+
+.document-card img {
+    display: block;
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
 }
 
 .document-card h3, .document-card p {

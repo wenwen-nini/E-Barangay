@@ -1,6 +1,17 @@
 const pool = require("../config/database.js");
 const notificationModel = require("./notificationModel");
 
+const defaultRequestRemarks = {
+    "Under Review": "Staff has started reviewing your request.",
+    Approved: "All submitted requirements have been verified.",
+    Rejected: "Please contact the barangay office for more information about this decision.",
+    Returned: "Please correct and resubmit the requirements marked Needs Correction."
+};
+
+function getStatusRemarks(status, remarks) {
+    return remarks?.trim() || defaultRequestRemarks[status];
+}
+
 // Retrieve summary of a specific resident
 async function getRequestSummary(residentId) {
     const [rows] = await pool.execute(
@@ -340,60 +351,93 @@ async function verifyUploadedRequirement(
         throw error;
     }
 
-    // Find the staff account
-    const [staffRows] = await pool.execute(
-        `SELECT staff_id
-        FROM Staff
-        WHERE user_id = ?`,
-        [userId]
-    );
+    const connection = await pool.getConnection();
 
-    if (staffRows.length === 0) {
-        const error = new Error("Staff account not found.");
-        error.code = "STAFF_NOT_FOUND";
+    try {
+        await connection.beginTransaction();
+
+        const [requestRows] = await connection.execute(
+            `SELECT status
+            FROM \`Request\`
+            WHERE request_id = ?
+            FOR UPDATE`,
+            [requestId]
+        );
+
+        if (requestRows.length === 0) {
+            const error = new Error("Request not found.");
+            error.code = "REQUEST_NOT_FOUND";
+            throw error;
+        }
+
+        if (requestRows[0].status !== "Under Review") {
+            const error = new Error(
+                "Uploaded requirements can only be verified while the request is Under Review."
+            );
+            error.code = "REQUEST_NOT_UNDER_REVIEW";
+            throw error;
+        }
+
+        const [staffRows] = await connection.execute(
+            `SELECT staff_id
+            FROM Staff
+            WHERE user_id = ?`,
+            [userId]
+        );
+
+        if (staffRows.length === 0) {
+            const error = new Error("Staff account not found.");
+            error.code = "STAFF_NOT_FOUND";
+            throw error;
+        }
+
+        const [uploadedRows] = await connection.execute(
+            `SELECT uploaded_requirement_id
+            FROM Uploaded_Requirements
+            WHERE uploaded_requirement_id = ?
+                AND request_id = ?
+            FOR UPDATE`,
+            [uploadedRequirementId, requestId]
+        );
+
+        if (uploadedRows.length === 0) {
+            const error = new Error("Uploaded requirement not found.");
+            error.code = "UPLOADED_REQUIREMENT_NOT_FOUND";
+            throw error;
+        }
+
+        await connection.execute(
+            `UPDATE Uploaded_Requirements
+            SET
+                verification_status = ?,
+                staff_remarks = ?,
+                verified_by_staff_id = ?,
+                verified_at = CURRENT_TIMESTAMP
+            WHERE uploaded_requirement_id = ?
+                AND request_id = ?`,
+            [
+                verificationStatus,
+                cleanRemarks,
+                staffRows[0].staff_id,
+                uploadedRequirementId,
+                requestId
+            ]
+        );
+
+        await connection.commit();
+
+        return {
+            success: true,
+            uploaded_requirement_id: uploadedRequirementId,
+            verification_status: verificationStatus,
+            staff_remarks: cleanRemarks
+        };
+    } catch (error) {
+        await connection.rollback();
         throw error;
+    } finally {
+        connection.release();
     }
-
-    // Confirm that the uploaded requirement belongs to this request
-    const [uploadedRows] = await pool.execute(
-        `SELECT uploaded_requirement_id
-        FROM Uploaded_Requirements
-        WHERE uploaded_requirement_id = ?
-            AND request_id = ?`,
-        [uploadedRequirementId, requestId]
-    );
-
-    if (uploadedRows.length === 0) {
-        const error = new Error("Uploaded requirement not found.");
-        error.code = "UPLOADED_REQUIREMENT_NOT_FOUND";
-        throw error;
-    }
-
-    // Save the individual verification result
-    await pool.execute(
-        `UPDATE Uploaded_Requirements
-        SET
-            verification_status = ?,
-            staff_remarks = ?,
-            verified_by_staff_id = ?,
-            verified_at = CURRENT_TIMESTAMP
-        WHERE uploaded_requirement_id = ?
-            AND request_id = ?`,
-        [
-            verificationStatus,
-            cleanRemarks,
-            staffRows[0].staff_id,
-            uploadedRequirementId,
-            requestId
-        ]
-    );
-
-    return {
-        success: true,
-        uploaded_requirement_id: uploadedRequirementId,
-        verification_status: verificationStatus,
-        staff_remarks: cleanRemarks
-    };
 }
 
 
@@ -735,7 +779,8 @@ async function reuploadRequestRequirements(
 
         await connection.execute(
             `UPDATE \`Request\`
-            SET status = 'Pending'
+            SET status = 'Pending',
+                request_date = CURRENT_TIMESTAMP
             WHERE request_id = ? AND resident_id = ?`,
             [requestId, residentId]
         );
@@ -994,21 +1039,21 @@ async function markRequestUnderReview(requestId, userId, remarks = null) {
             [userId, requestId]
         );
 
-        const historyRemarks =
-            remarks || "Staff started reviewing the request.";
+        const statusRemarks = getStatusRemarks("Under Review", remarks);
 
         await connection.execute(
             `INSERT INTO Request_Status_History
                 (request_id, changed_by_user_id, status, remarks)
             VALUES (?, ?, 'Under Review', ?)`,
-            [requestId, userId, historyRemarks]
+            [requestId, userId, statusRemarks]
         );
 
         await notificationModel.createRequestStatusNotification(
             connection,
             requests[0].user_id,
             requestId,
-            "Under Review"
+            "Under Review",
+            statusRemarks
         );
 
         await connection.commit();
@@ -1027,6 +1072,7 @@ async function markRequestUnderReview(requestId, userId, remarks = null) {
 // Approve a request
 
 async function approveRequest(requestId, userId, remarks = null) {
+    const statusRemarks = getStatusRemarks("Approved", remarks);
     const connection = await pool.getConnection();
 
     try {
@@ -1071,7 +1117,7 @@ async function approveRequest(requestId, userId, remarks = null) {
             `INSERT INTO Request_Status_History
                 (request_id, changed_by_user_id, status, remarks)
             VALUES (?, ?, 'Approved', ?)`,
-            [requestId, userId, remarks]
+            [requestId, userId, statusRemarks]
         );
 
         // Automatically notify the resident
@@ -1080,7 +1126,7 @@ async function approveRequest(requestId, userId, remarks = null) {
             requests[0].user_id,
             requestId,
             "Approved",
-            remarks
+            statusRemarks
         );
 
         await notificationModel.createPickupReminderNotification(
@@ -1102,7 +1148,8 @@ async function approveRequest(requestId, userId, remarks = null) {
 }
 
 // Reject a request
-async function rejectRequest(requestId, userId, remarks) {
+async function rejectRequest(requestId, userId, remarks = null) {
+    const statusRemarks = getStatusRemarks("Rejected", remarks);
     const connection = await pool.getConnection();
 
     try {
@@ -1146,7 +1193,7 @@ async function rejectRequest(requestId, userId, remarks) {
             `INSERT INTO Request_Status_History
                 (request_id, changed_by_user_id, status, remarks)
             VALUES (?, ?, 'Rejected', ?)`,
-            [requestId, userId, remarks]
+            [requestId, userId, statusRemarks]
         );
 
         await notificationModel.createRequestStatusNotification(
@@ -1154,7 +1201,7 @@ async function rejectRequest(requestId, userId, remarks) {
             requests[0].user_id,
             requestId,
             "Rejected",
-            remarks
+            statusRemarks
         );
 
         await connection.commit();
@@ -1170,7 +1217,8 @@ async function rejectRequest(requestId, userId, remarks) {
 }
 
 // Return a request for correction
-async function returnRequest(requestId, userId, remarks) {
+async function returnRequest(requestId, userId, remarks = null) {
+    const statusRemarks = getStatusRemarks("Returned", remarks);
     const connection = await pool.getConnection();
 
     try {
@@ -1204,6 +1252,24 @@ async function returnRequest(requestId, userId, remarks) {
             throw error;
         }
 
+        const [correctableRequirements] = await connection.execute(
+            `SELECT uploaded_requirement_id
+            FROM Uploaded_Requirements
+            WHERE request_id = ?
+                AND verification_status = 'Needs Correction'
+            LIMIT 1
+            FOR UPDATE`,
+            [requestId]
+        );
+
+        if (correctableRequirements.length === 0) {
+            const error = new Error(
+                "At least one uploaded requirement must be marked Needs Correction before returning this request."
+            );
+            error.code = "NO_REQUIREMENTS_NEED_CORRECTION";
+            throw error;
+        }
+
         // Update request status
         await connection.execute(
             `UPDATE \`Request\`
@@ -1217,7 +1283,7 @@ async function returnRequest(requestId, userId, remarks) {
             `INSERT INTO Request_Status_History
                 (request_id, changed_by_user_id, status, remarks)
             VALUES (?, ?, 'Returned', ?)`,
-            [requestId, userId, remarks]
+            [requestId, userId, statusRemarks]
         );
 
         // Automatically notify the resident
@@ -1226,7 +1292,7 @@ async function returnRequest(requestId, userId, remarks) {
             requests[0].user_id,
             requestId,
             "Returned",
-            remarks
+            statusRemarks
         );
 
         await connection.commit();
