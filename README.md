@@ -1,26 +1,5 @@
 # E-BARANGAY: BARANGAY ONLINE DOCUMENT REQUEST AND RECORDS MANAGEMENT SYSTEM
 
-<<<<<<< HEAD
-How to run the website?
-
-First Step:
-
-    Docker Desktop should be running in the background
-    
-        - This allows the database and backend to run in port 3000
-
-        - Run database first then the backend
-
-Second Step:
-
-    Run the frontend using port 5500
-    
-    For Laptop: Run frontend in VS Code first to initialize the port 5500 then open your browser and enter this in your browser url address: "http://localhost:5500/"
-    
-    For Mobile: The port 5500 should initialized first before opening your browser and enter the ipv4 address of the host device (laptop) (e.g. http://192.168.1.22:5500/)
-
-        Note: IPv4 Address of the host device may vary depending on which wifi is the device connected.
-=======
 Residents can submit and track document requests. Staff can review requests, manage documents, record releases, publish announcements, and view reports.
 
 <p align="center">
@@ -198,4 +177,3 @@ The roles and contributions below are based on the project study.
 | <img src="readme%20asset/aguho.png" alt="Aguho, Alwynn L." width="96"> | **Aguho, Alwynn L.** | Project Head / Developer | Project management and documentation; database; authentication, request processing, document management, notifications, reports and analytics; system integration. |
 | <img src="readme%20asset/mapalad.png" alt="Mapalad, Nell John Cedrick J." width="96"> | **Mapalad, Nell John Cedrick J.** | System Tester / Reviewer / Documenter | System review; testing modules, logging defects and fixes, and preparing project documentation. |
 | &nbsp; | **Mendoza, Allana Maryse R.** | Front-end Designer | Frontend pages for the landing page, sign-in and registration, dashboards, document catalog, document requests and tracking, and announcements. |
->>>>>>> 58861da (Refactored readme file)
