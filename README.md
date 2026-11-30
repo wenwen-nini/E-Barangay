@@ -176,4 +176,4 @@ The roles and contributions below are based on the project study.
 | --- | --- | --- | --- |
 | <img src="readme%20asset/aguho.png" alt="Aguho, Alwynn L." width="96"> | **Aguho, Alwynn L.** | Project Head / Developer | Project management and documentation; database; authentication, request processing, document management, notifications, reports and analytics; system integration. |
 | <img src="readme%20asset/mapalad.png" alt="Mapalad, Nell John Cedrick J." width="96"> | **Mapalad, Nell John Cedrick J.** | System Tester / Reviewer / Documenter | System review; testing modules, logging defects and fixes, and preparing project documentation. |
-| &nbsp; | **Mendoza, Allana Maryse R.** | Front-end Designer | Frontend pages for the landing page, sign-in and registration, dashboards, document catalog, document requests and tracking, and announcements. |
+| <img src="readme%20asset/mendoza.png" alt="Mendoza, Allana Maryse R." width="96"> | **Mendoza, Allana Maryse R.** | Front-end Designer | Frontend pages for the landing page, sign-in and registration, dashboards, document catalog, document requests and tracking, and announcements. |
