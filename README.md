@@ -70,16 +70,10 @@ The backend listens on port `3000`; API routes are under `/api`. To stop the ser
 The frontend is static and is not part of the Docker Compose services.
 
 1. Open the project root in Visual Studio Code.
-2. Open `frontend/index.html` and choose **Open with Live Server**. Set its port to `5500` if needed.
-3. Open `http://127.0.0.1:5500/frontend/index.html` in your browser.
+2. Open the root-level `index.html` and choose **Open with Live Server**. Set its port to `5500` if needed.
+3. Open `192.168.1.22:5500/frontend/` in your browser.
 
-The frontend API URL is currently set to `http://192.168.1.22:3000/api` in `frontend/js/config/apiConfig.js`. For local development on the same machine, set it to:
-
-```javascript
-export const API_BASE_URL = "http://127.0.0.1:3000/api";
-```
-
-The backend currently allows requests from `http://127.0.0.1:5500` and `http://192.168.1.22:5500`. If the frontend uses a different address or port, update the allowed origins in `backend/app.js`.
+The frontend API URL uses the current page's hostname on port `3000`, so the frontend and backend should use the same hostname. The backend allows frontend origins on port `5500` at `localhost`, `127.0.0.1`, and private `192.168.x.x` addresses. If you use a different host or port, update the allowed origins in `backend/app.js`.
 
 > **Staff access:** Public registration creates resident accounts only. A staff account must already exist in the database to use the staff portal.
 
@@ -154,17 +148,34 @@ Residents and staff use the same sign-in page. Residents can register themselves
 ```text
 .
 ├── backend/
-│   ├── config/          # Database connection and schema
-│   ├── controllers/     # Request handlers
-│   ├── jobs/            # Scheduled background jobs
-│   ├── middleware/      # Authentication and upload middleware
-│   ├── models/          # Database operations
-│   └── routes/          # API routes
+│   ├── config/
+│   ├── controllers/
+│   ├── database/
+│   │   └── seeds/
+│   ├── jobs/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── utils/
+│   ├── .dockerignore
+│   ├── app.js
+│   ├── Dockerfile
+│   ├── package-lock.json
+│   ├── package.json
+│   └── server.js
 ├── frontend/
-│   ├── css/             # Stylesheets
-│   ├── js/              # Page logic, services, and shared utilities
-│   └── pages/           # Resident, staff, and public pages
+│   ├── assets/
+│   ├── css/
+│   ├── js/
+│   └── pages/
+├── readme asset/
+│   ├── aguho.png
+│   ├── image.png
+│   ├── mapalad.png
+│   └── mendoza.png
+├── .gitignore
 ├── docker-compose.yml
+├── index.html
 └── README.md
 ```
 
