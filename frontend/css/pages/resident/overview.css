@@ -183,6 +183,7 @@ header {
 
 .status-approved { background-color: rgb(113, 255, 77, 0.20); color: #065F46; border-color: #0EA700;}
 .status-pending, .status-under-review { background-color: rgb(190, 131, 5, 0.20); color: #B87E02; border-color: #FFD374;}
+.status-under-review { width: fit-content; max-width: 100%; text-align: center; }
 .status-rejected { background-color: #FF7C7C; color: #980A0A; border-color: #E00505;}
 .status-released { background-color: rgb(113, 255, 77, 0.20); color: #065F46; border-color: #0EA700;}
 .status-returned { background-color: rgb(40, 136, 246, 0.20); color: #1D61F3; border-color: #1D61F3;}
@@ -289,6 +290,70 @@ header {
     }
 }
 
+@media (max-width: 1100px) {
+    .announcement .card-header-line {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-right: 0;
+    }
+
+    .announcement .card-header-line h1 {
+        min-width: 0;
+        max-width: 100%;
+        font-size: clamp(20px, 3vw, 24px);
+        overflow-wrap: anywhere;
+    }
+
+    .announcement-card {
+        box-sizing: border-box;
+        height: auto;
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .announcement-card h3,
+    .announcement-card p {
+        overflow-wrap: anywhere;
+    }
+
+    .announcement-card h3 {
+        font-size: clamp(18px, 3vw, 24px);
+        line-height: 1.25;
+    }
+
+    .announcement-card p {
+        line-height: 1.5;
+    }
+
+    .announcement-card span {
+        display: block;
+        margin-top: 12px;
+    }
+
+    .quick-action-item {
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .quick-action-item h2,
+    .quick-action-item p {
+        overflow-wrap: anywhere;
+    }
+
+    .quick-action-item button {
+        min-height: 48px;
+        padding: 12px 16px;
+        line-height: 1.4;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (max-width: 1100px) and (min-width: 901px) {
+    main {
+        grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.8fr);
+    }
+}
 
 
 

@@ -24,7 +24,7 @@ const allowedOriginPatterns = [
     /^http:\/\/localhost:5500$/,
     /^http:\/\/127\.0\.0\.1:5500$/,
     /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/,
-    /^https:\/\/category-shield-drums-wesley\.trycloudflare\.com$/
+    /^https:\/\/seek-responded-arena-conduct\.trycloudflare\.com$/
 ];
 
 app.use(cors({

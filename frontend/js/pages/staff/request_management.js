@@ -92,9 +92,31 @@ statuses.forEach(status => {
 });
 
 function getLocalDate(date) {
+    if (date instanceof Date) {
+        return Number.isNaN(date.getTime())
+            ? new Date(Number.NaN)
+            : new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
     if (typeof date !== "string") return new Date(Number.NaN);
-    const [year, month, day] = date.split("-").map(Number);
-    return new Date(year, month - 1, day);
+
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+    if (dateOnly) {
+        return new Date(
+            Number(dateOnly[1]),
+            Number(dateOnly[2]) - 1,
+            Number(dateOnly[3])
+        );
+    }
+
+    const parsedDate = new Date(date);
+    return Number.isNaN(parsedDate.getTime())
+        ? parsedDate
+        : new Date(
+            parsedDate.getFullYear(),
+            parsedDate.getMonth(),
+            parsedDate.getDate()
+        );
 }
 
 function matchesDateRange(requestDate) {
@@ -147,6 +169,16 @@ function formatUploadedDate(value) {
     const [date, time] = value.split(" ");
     const formattedDate = formatRequestDate(date);
     return `Uploaded ${formattedDate}${time ? ` · ${time.slice(0, 5)}` : ""}`;
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
 }
 
 function formatFileSize(fileSize) {
@@ -458,6 +490,9 @@ async function openReviewModal(requestId) {
             </div>
             <p>${residentName} · ${formatRequestDate(selectedRequest.request_date)} · ${selectedRequest.number_of_copies} ${selectedRequest.number_of_copies === 1 ? "copy" : "copies"}</p>
             <small>Purpose: ${selectedRequest.purpose || "Not provided"}</small>
+            ${selectedRequest.latest_remarks
+                ? `<p class="latest-request-update-full">Latest request update: ${escapeHtml(selectedRequest.latest_remarks)}</p>`
+                : ""}
         `;
 
         reviewRequirementsList.innerHTML = renderRequirementCards(selectedRequest);
@@ -552,7 +587,9 @@ function renderTable() {
             <td><strong>${item.first_name} ${item.middle_name ? `${item.middle_name.charAt(0)}.` : ""} ${item.last_name} ${item.name_extension || ""}</strong></td>
             <td>
                 <div>${item.document_name}</div>
-                <small style="color: #667085;">${item.remarks || ""}</small>
+                ${item.latest_remarks
+                    ? `<small class="latest-request-update">Latest update: ${escapeHtml(item.latest_remarks)}</small>`
+                    : ""}
             </td>
             <td>${formatRequestDate(item.request_date)}</td>
             <td><span class="badge badge-${statusClass}">${item.status}</span></td>

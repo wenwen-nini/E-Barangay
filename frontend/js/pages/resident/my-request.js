@@ -14,7 +14,8 @@ import { formatId } from "../../utils/idFormatter.js";
 
 let residentRequest = [];
 let activeFilter = "all";
-let activeRequestId = null;
+let activeRequestId =
+    new URLSearchParams(window.location.search).get("request_id");
 let activeModalAction = null;
 let timelineRequestVersion = 0;
 

@@ -191,6 +191,18 @@ function reviewRequest(event) {
         return;
     }
 
+    if (!purpose) {
+        showRequestMessage("Please tell us the purpose of this document.");
+        purposeInput.focus();
+        return;
+    }
+
+    if (purpose.length > 500) {
+        showRequestMessage("Purpose cannot exceed 500 characters.");
+        purposeInput.focus();
+        return;
+    }
+
     if (!Number.isInteger(numberOfCopies) || numberOfCopies < 1) {
         showRequestMessage("Please select a valid number of copies.");
         return;
@@ -201,7 +213,7 @@ function reviewRequest(event) {
     const requestDraft = {
         document_id: selectedDocument.document_id,
         document_name: selectedDocument.document_name,
-        purpose: purpose || null,
+        purpose,
         number_of_copies: numberOfCopies
     };
 

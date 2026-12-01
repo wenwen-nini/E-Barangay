@@ -221,6 +221,7 @@ header button:active {
 
 .status-approved { background-color: rgb(113, 255, 77, 0.20); color: #065F46; border-color: #0EA700;}
 .status-pending, .status-under-review { background-color: rgb(190, 131, 5, 0.20); color: #78350F; border-color: #FFD374;}
+.status-under-review { width: fit-content; max-width: 100%; text-align: center; }
 .status-rejected { background-color: #FF7C7C; color: #980A0A; border-color: #E00505;}
 .status-released { background-color: rgb(113, 255, 77, 0.20); color: #065F46; border-color: #0EA700;}
 .status-returned { background-color: rgb(40, 136, 246, 0.20); color: #1D61F3; border-color: #1D61F3;}

@@ -206,6 +206,16 @@ header {
     border-bottom: 1px solid #f1f5f9;
 }
 
+.latest-request-update {
+    display: -webkit-box;
+    max-width: 260px;
+    overflow: hidden;
+    color: #667085;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
 .layout-placeholder td {
     height: 3rem;
     padding: 0;
@@ -218,6 +228,7 @@ header {
     border: 1px solid transparent;
     border-radius: 999px;
     font-weight: bold;
+    text-align: center;
 }
 
 .badge-approved,
@@ -232,6 +243,12 @@ header {
     background-color: rgba(190, 131, 5, 0.2);
     color: #78350F;
     border-color: #FFD374;
+}
+
+.badge-under-review {
+    width: fit-content;
+    max-width: 100%;
+    text-align: center;
 }
 
 .badge-rejected {
@@ -389,6 +406,11 @@ header {
 .request-review-summary p {
     margin: 8px 0 4px;
     font-size: 0.8rem;
+}
+
+.request-review-summary .latest-request-update-full {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .request-review-summary small {

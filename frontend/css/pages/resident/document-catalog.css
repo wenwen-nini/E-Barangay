@@ -501,6 +501,49 @@ form input:focus,
     cursor: not-allowed;
 }
 
+@media (max-width: 1100px) and (min-width: 901px) {
+    main {
+        grid-template-columns: minmax(0, 1.4fr) minmax(200px, 0.6fr);
+        column-gap: 16px;
+        margin-left: 0;
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+
+    .filter-group form input {
+        box-sizing: border-box;
+        width: 100%;
+    }
+
+    .filters {
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .filters > div {
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+
+    #reset-filter {
+        width: auto;
+        min-height: 44px;
+        margin: 8px 0 0;
+        padding: 0 14px;
+    }
+
+    #documents-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-right: 0;
+        row-gap: 20px;
+    }
+
+    .document-cards {
+        padding: 18px;
+    }
+}
+
 @media (max-width: 900px) {
     .filter-group form input {
         box-sizing: border-box;

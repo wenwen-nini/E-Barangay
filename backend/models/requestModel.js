@@ -117,13 +117,27 @@ async function getAllRequestsForStaff() {
             res.last_name,
             res.name_extension,
             res.complete_address,
-            res.contact_number
+            res.contact_number,
+            latest_history.remarks AS latest_remarks
         FROM \`Request\` r
         INNER JOIN Document d
             ON r.document_id = d.document_id
         INNER JOIN Resident res
             ON r.resident_id = res.resident_id
-        ORDER BY r.request_date DESC`
+        LEFT JOIN (
+            SELECT h.request_id, h.remarks, h.changed_at
+            FROM Request_Status_History h
+            INNER JOIN (
+                SELECT request_id, MAX(history_id) AS latest_history_id
+                FROM Request_Status_History
+                GROUP BY request_id
+            ) latest
+                ON h.history_id = latest.latest_history_id
+        ) latest_history
+            ON r.request_id = latest_history.request_id
+        ORDER BY
+            COALESCE(latest_history.changed_at, r.request_date) DESC,
+            r.request_id DESC`
     );
 
     return rows;
@@ -204,7 +218,7 @@ async function getResidentRequestDetails(requestId, residentId) {
             changed_at
         FROM Request_Status_History
         WHERE request_id = ?
-        ORDER BY changed_at ASC`,
+        ORDER BY changed_at ASC, history_id ASC`,
         [requestId]
     );
 
@@ -313,7 +327,7 @@ async function getStaffRequestDetails(requestId) {
             changed_at
         FROM Request_Status_History
         WHERE request_id = ?
-        ORDER BY changed_at ASC`,
+        ORDER BY changed_at ASC, history_id ASC`,
         [requestId]
     );
 
@@ -840,7 +854,7 @@ async function getRequestStatusHistory(requestId, residentId) {
             ON h.request_id = r.request_id
         WHERE h.request_id = ?
         AND r.resident_id = ?
-        ORDER BY h.changed_at ASC
+        ORDER BY h.changed_at ASC, h.history_id ASC
     `;
 
     const [rows] = await pool.execute(query, [

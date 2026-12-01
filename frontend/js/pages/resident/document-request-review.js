@@ -328,11 +328,13 @@ async function submitRequest() {
 
         console.log("Document request submitted:", result);
 
+        sessionStorage.removeItem("requestDraft");
         submissionNotice.textContent =
-            "Your document request was submitted successfully.";
+            "Your request was submitted successfully. Opening My Requests...";
 
-        submitRequestButton.textContent = "Submitted";
-        submitRequestButton.disabled = true;
+        const destination = new URL("my_request.html", window.location.href);
+        destination.searchParams.set("request_id", result.request_id);
+        window.location.assign(destination.href);
 
     } catch (error) {
         console.error("Submit document request error:", error);
