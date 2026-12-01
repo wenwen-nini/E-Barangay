@@ -23,7 +23,8 @@ const app = express();
 const allowedOriginPatterns = [
     /^http:\/\/localhost:5500$/,
     /^http:\/\/127\.0\.0\.1:5500$/,
-    /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/
+    /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/,
+    /^https:\/\/category-shield-drums-wesley\.trycloudflare\.com$/
 ];
 
 app.use(cors({
@@ -48,14 +49,16 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.set("trust proxy", 1);
+
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: false,
-        sameSite: "lax"
+        secure: true,
+        sameSite: "none"
     }
 }));
 
