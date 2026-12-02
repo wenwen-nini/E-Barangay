@@ -146,6 +146,12 @@ select {
     margin-top: 1.5rem;
 }
 
+.announcement-table-scroll {
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+}
+
 .announcement-table th, .announcement-table td {
     padding: 12px 15px;
     text-align: left;
@@ -556,7 +562,7 @@ select {
 @media (max-width: 1100px) {
     .announcement-body {
         padding: 16px;
-        overflow-x: auto;
+        box-sizing: border-box;
     }
 
     .filter-group {
@@ -573,6 +579,10 @@ select {
         min-width: 680px;
     }
 
+    .announcement-table-scroll {
+        max-width: 100%;
+    }
+
     .status-line {
         flex-wrap: wrap;
     }
@@ -583,6 +593,55 @@ select {
 
     .announcement-modal-footer button {
         max-width: 100%;
+    }
+}
+
+@media (max-width: 900px) {
+    main {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto;
+        grid-template-areas:
+            "header"
+            "main-content"
+            "preview"
+            "guide";
+        gap: 14px;
+        margin: 0;
+        padding: 20px 16px 28px;
+    }
+
+    main > header {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .introduction {
+        min-width: 0;
+        margin-top: 0;
+    }
+
+    .introduction p {
+        font-size: 14px;
+    }
+
+    .introduction h1,
+    em {
+        font-size: 28px;
+    }
+
+    header button {
+        width: auto;
+        min-height: 44px;
+        height: auto;
+        margin: 0;
+        padding: 10px 16px;
+    }
+
+    .announcement-body,
+    .preview-card,
+    .publication-guide {
+        box-sizing: border-box;
+        min-width: 0;
     }
 }
 

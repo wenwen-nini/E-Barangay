@@ -59,6 +59,16 @@ let currentPage = 1;
 let currentDocument = "";
 let currentDateRange = "";
 let selectedRequest = null;
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
 const statusTransitions = {
     Pending: ["Under Review"],
     "Under Review": ["Returned"],
@@ -93,8 +103,24 @@ statuses.forEach(status => {
 
 function getLocalDate(date) {
     if (typeof date !== "string") return new Date(Number.NaN);
-    const [year, month, day] = date.split("-").map(Number);
-    return new Date(year, month - 1, day);
+    const dateParts = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T ])/.exec(date);
+    if (!dateParts) return new Date(Number.NaN);
+
+    const [, yearText, monthText, dayText] = dateParts;
+    const year = Number(yearText);
+    const month = Number(monthText);
+    const day = Number(dayText);
+    const localDate = new Date(year, month - 1, day);
+
+    if (
+        localDate.getFullYear() !== year
+        || localDate.getMonth() !== month - 1
+        || localDate.getDate() !== day
+    ) {
+        return new Date(Number.NaN);
+    }
+
+    return localDate;
 }
 
 function matchesDateRange(requestDate) {
@@ -405,9 +431,7 @@ function checkReviewChanges() {
     const statusChanged =
         newStatusSelect.value !== selectedRequest.status;
 
-    const remarksChanged =
-        staffRemarksInput.value.trim() !==
-        (selectedRequest.remarks || "").trim();
+    const remarksChanged = Boolean(staffRemarksInput.value.trim());
 
     const hasChanges = statusChanged || remarksChanged;
 
@@ -450,6 +474,7 @@ async function openReviewModal(requestId) {
         const residentName = getResidentName(resident);
         const requiredFilesMissing = hasMissingRequiredFiles(selectedRequest);
         const isFinalStatus = ["Approved", "Rejected", "Released", "Cancelled"].includes(selectedRequest.status);
+        const latestRemarks = selectedRequest.remarks?.trim();
 
         reviewSummary.innerHTML = `
             <div>
@@ -458,6 +483,9 @@ async function openReviewModal(requestId) {
             </div>
             <p>${residentName} · ${formatRequestDate(selectedRequest.request_date)} · ${selectedRequest.number_of_copies} ${selectedRequest.number_of_copies === 1 ? "copy" : "copies"}</p>
             <small>Purpose: ${selectedRequest.purpose || "Not provided"}</small>
+            ${latestRemarks
+                ? `<p class="request-review-remarks"><strong>Latest remarks:</strong><br>${escapeHtml(latestRemarks)}</p>`
+                : ""}
         `;
 
         reviewRequirementsList.innerHTML = renderRequirementCards(selectedRequest);
@@ -486,7 +514,7 @@ async function openReviewModal(requestId) {
             newStatusSelect.value = availableStatuses[0];
         }
 
-        staffRemarksInput.value = selectedRequest.remarks || "";
+        staffRemarksInput.value = "";
         followUpNoteInput.value = selectedRequest.internal_follow_up_note || "";
 
         const isUnderReview = selectedRequest.status === "Under Review";
@@ -552,7 +580,7 @@ function renderTable() {
             <td><strong>${item.first_name} ${item.middle_name ? `${item.middle_name.charAt(0)}.` : ""} ${item.last_name} ${item.name_extension || ""}</strong></td>
             <td>
                 <div>${item.document_name}</div>
-                <small style="color: #667085;">${item.remarks || ""}</small>
+                ${item.remarks ? `<small class="request-remarks">${escapeHtml(item.remarks)}</small>` : ""}
             </td>
             <td>${formatRequestDate(item.request_date)}</td>
             <td><span class="badge badge-${statusClass}">${item.status}</span></td>
@@ -594,7 +622,6 @@ async function saveReview(status) {
     const remarks = staffRemarksInput.value.trim()
         || defaultStatusRemarks[status]
         || "";
-    staffRemarksInput.value = remarks;
 
     try {
         saveReviewButton.disabled = true;

@@ -286,6 +286,65 @@ header {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+        margin-right: 0;
+    }
+
+    .status-card {
+        box-sizing: border-box;
+        height: auto;
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .card-header-line {
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-right: 0;
+    }
+
+    .name-status-line {
+        gap: 8px;
+    }
+
+    .name-status-line h1,
+    .request-card .description,
+    .announcement-card h3,
+    .announcement-card p {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .request-card {
+        min-width: 0;
+        padding: 16px;
+    }
+
+    .notifications {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 160px;
+    }
+
+    .notification-card {
+        flex: 0 0 auto;
+        gap: 12px;
+    }
+
+    .announcement-card {
+        box-sizing: border-box;
+        height: auto;
+        min-height: 120px;
+    }
+}
+
+@media (max-width: 600px) {
+    .name-status-line .status-under-review {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        text-align: center;
+        white-space: normal;
     }
 }
 

@@ -328,11 +328,11 @@ async function submitRequest() {
 
         console.log("Document request submitted:", result);
 
-        submissionNotice.textContent =
-            "Your document request was submitted successfully.";
-
-        submitRequestButton.textContent = "Submitted";
-        submitRequestButton.disabled = true;
+        const destination = new URL("my_request.html", window.location.href);
+        if (result?.request_id !== undefined && result.request_id !== null) {
+            destination.searchParams.set("request_id", result.request_id);
+        }
+        window.location.assign(destination.href);
 
     } catch (error) {
         console.error("Submit document request error:", error);
