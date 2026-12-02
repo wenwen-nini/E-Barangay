@@ -1,4 +1,5 @@
 import { API_BASE_URL } from "../config/apiConfig.js";
+import { showNotice } from "./notice.js";
 
 const maxProfileImageSize = 5 * 1024 * 1024;
 const allowedProfileImageTypes = ["image/jpeg", "image/png"];
@@ -101,7 +102,7 @@ export function setupProfileImageUpload(defaultImageUrl, sidebarImageSelector) {
             setProfileImage(result.profile_image_path);
             selectedFile = null;
             input.value = "";
-            showMessage(result.message || "Profile photo updated.", "success");
+            showNotice(result.message || "Profile photo updated.", "success");
         } catch (error) {
             console.error("Profile photo upload error:", error);
             showMessage(error.message || "Unable to upload profile photo.", "error");
