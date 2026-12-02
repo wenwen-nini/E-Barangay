@@ -112,6 +112,8 @@ async function getAllRequestsForStaff() {
             r.purpose,
             r.request_date,
             r.status,
+            latest.remarks,
+            COALESCE(latest.changed_at, r.request_date) AS activity_date,
             res.first_name,
             res.middle_name,
             res.last_name,
@@ -123,7 +125,27 @@ async function getAllRequestsForStaff() {
             ON r.document_id = d.document_id
         INNER JOIN Resident res
             ON r.resident_id = res.resident_id
-        ORDER BY r.request_date DESC`
+        LEFT JOIN (
+            SELECT
+                h1.request_id,
+                h1.history_id,
+                h1.remarks,
+                h1.changed_at
+            FROM Request_Status_History h1
+            INNER JOIN (
+                SELECT
+                    request_id,
+                    MAX(history_id) AS latest_history_id
+                FROM Request_Status_History
+                GROUP BY request_id
+            ) h2
+                ON h1.history_id = h2.latest_history_id
+        ) latest
+            ON r.request_id = latest.request_id
+        ORDER BY
+            COALESCE(latest.changed_at, r.request_date) DESC,
+            latest.history_id DESC,
+            r.request_id DESC`
     );
 
     return rows;

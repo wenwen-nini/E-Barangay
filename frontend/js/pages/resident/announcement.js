@@ -117,16 +117,7 @@ function renderAnnouncements() {
 
 async function initializeAnnouncements() {
     try {
-        const [announcements, notifications] = await Promise.all([
-            getAnnouncements(),
-            getNotifications()
-        ]);
-
-        unreadCount.textContent = String(
-            notifications.filter(
-                notification => !Number(notification.is_read)
-            ).length
-        );
+        const announcements = await getAnnouncements();
 
         publishedAnnouncements = announcements
             .filter(announcement => announcement.published_at)
@@ -150,6 +141,19 @@ async function initializeAnnouncements() {
         );
 
         loadOlderButton.disabled = true;
+    }
+
+    try {
+        const notifications = await getNotifications();
+
+        unreadCount.textContent = String(
+            notifications.filter(
+                notification => !Number(notification.is_read)
+            ).length
+        );
+    } catch (error) {
+        console.error("Error loading announcement-page notification count:", error);
+        unreadCount.textContent = "N/A";
     }
 }
 

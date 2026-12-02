@@ -23,7 +23,8 @@ const app = express();
 const allowedOriginPatterns = [
     /^http:\/\/localhost:5500$/,
     /^http:\/\/127\.0\.0\.1:5500$/,
-    /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/
+    /^http:\/\/192\.168\.\d{1,3}\.\d{1,3}:5500$/,
+    /^http:\/\/10\.\d{1,3}\.\d{1,3}\.\d{1,3}:5500$/
 ];
 
 app.use(cors({

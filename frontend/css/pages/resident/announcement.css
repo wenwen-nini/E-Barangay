@@ -286,28 +286,35 @@ main {
 
 @media (max-width: 900px) {
     main {
-        grid-template-columns: minmax(0, 1.35fr) minmax(150px, 0.65fr);
-        gap: 12px;
-        padding-right: 16px;
-        padding-left: 16px;
-    }
-}
-
-@media (max-width: 680px) {
-    body {
+        height: auto;
+        min-height: calc(100vh - 68px);
         grid-template-columns: minmax(0, 1fr);
-    }
-
-    main {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 0.6fr);
+        grid-template-rows: auto auto auto auto;
         grid-template-areas:
             "header"
             "search"
             "content"
             "sidebar";
+        gap: 12px;
+        margin: 0;
+        overflow: visible;
+        padding: 20px 20px 28px;
+    }
+
+    .page-header {
+        margin-top: 0;
+    }
+
+    .announcement-content,
+    .announcement-sidebar {
+        overflow: visible;
+    }
+}
+
+@media (max-width: 680px) {
+    main {
         gap: 14px;
-        padding: 24px 16px;
+        padding: 18px 16px 24px;
     }
 
     .introduction p {
@@ -332,7 +339,6 @@ main {
 
     .announcement-content {
         min-height: auto;
-        overflow: visible;
     }
 }
 

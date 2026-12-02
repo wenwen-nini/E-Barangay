@@ -183,10 +183,41 @@ header {
 
 .request-table {
     width: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
     background: #FFFFFF;
     border-radius: 8px;
     overflow: hidden;
+}
+
+.request-table th:nth-child(1),
+.request-table td:nth-child(1) {
+    width: 12%;
+}
+
+.request-table th:nth-child(2),
+.request-table td:nth-child(2) {
+    width: 20%;
+}
+
+.request-table th:nth-child(3),
+.request-table td:nth-child(3) {
+    width: 25%;
+}
+
+.request-table th:nth-child(4),
+.request-table td:nth-child(4) {
+    width: 15%;
+}
+
+.request-table th:nth-child(5),
+.request-table td:nth-child(5) {
+    width: 14%;
+}
+
+.request-table th:nth-child(6),
+.request-table td:nth-child(6) {
+    width: 14%;
 }
 
 .request-table th, .request-table td {
@@ -204,6 +235,31 @@ header {
     padding: 15px;
     font-size: 0.9rem;
     border-bottom: 1px solid #f1f5f9;
+}
+
+.request-remarks {
+    display: -webkit-box;
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+    color: #667085;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.request-review-summary .request-review-remarks {
+    margin: 10px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid #E5EAF0;
+    color: #475467;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .layout-placeholder td {
@@ -513,6 +569,7 @@ header {
     align-items: center;
     gap: 10px;
     margin-top: 10px;
+    min-width: 0;
 }
 
 .review-preview-button {
@@ -793,16 +850,20 @@ header {
 
 .request-file-preview-header {
     grid-area: auto;
+    min-width: 0;
 }
 
 .request-file-preview-header h2 {
+    min-width: 0;
     margin: 0;
     font-size: 1rem;
+    overflow-wrap: anywhere;
 }
 
 .request-file-preview-content {
     display: grid;
     min-height: 0;
+    min-width: 0;
     flex: 1;
     place-items: center;
     overflow: auto;
@@ -821,6 +882,7 @@ header {
 .request-file-preview-content img {
     width: auto;
     max-width: 100%;
+    max-height: 100%;
 }
 
 .request-file-preview-content p {
@@ -892,8 +954,24 @@ header {
     }
 
     .request-file-preview-modal {
+        width: calc(100vw - 16px);
         height: calc(100dvh - 16px);
         max-height: calc(100dvh - 16px);
+    }
+
+    .request-file-preview-header,
+    .request-file-preview-footer {
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .request-file-preview-footer a {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .request-file-preview-content {
+        padding: 8px;
     }
 }
 
@@ -935,6 +1013,15 @@ header {
 
     .pagination-controls {
         flex-wrap: wrap;
+    }
+
+    .request-table .badge-under-review {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        text-align: center;
+        white-space: normal;
     }
 }
 

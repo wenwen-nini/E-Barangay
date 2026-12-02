@@ -534,6 +534,34 @@ header {
     }
 }
 
+@media (max-width: 900px) {
+    main {
+        gap: 14px;
+    }
+
+    .status-card {
+        min-height: 112px;
+        padding: 16px;
+    }
+
+    .quick-action-container {
+        padding: 18px;
+    }
+
+    .announcement-card {
+        min-width: 0;
+    }
+
+    .request-status.under-review {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        max-width: 100%;
+        text-align: center;
+        white-space: normal;
+    }
+}
+
 @media (max-width: 600px) {
     body.portal-layout main .status-cards {
         grid-template-columns: minmax(0, 1fr);

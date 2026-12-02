@@ -6,6 +6,7 @@ import {
     getRecentReleaseLog
 } from "../../services/getServiceForDocumentRelease.js";
 import { formatId } from "../../utils/idFormatter.js";
+import { showNotice } from "../../utils/notice.js";
 
 let requestData = [];
 let releaseLogData = [];
@@ -450,8 +451,11 @@ async function markSelectedAsReleased() {
     try {
         await releaseRequest(requestId);
 
-        releaseFeedback.textContent =
-            `Request #${requestId} successfully marked as Released.`;
+        releaseFeedback.textContent = "";
+        showNotice(
+            `${formatId(requestId, "REQ", 3)} successfully marked as Released.`,
+            "success"
+        );
 
         selectedRequestId = null;
         selectedRequestDetailsData = null;
