@@ -444,11 +444,23 @@ body {
 }
 
 .profile-information img {
+    box-sizing: content-box;
+    width: 53px;
+    height: 59px;
+    object-fit: cover;
     background-color: #EAF0F7;
     padding: 32px 36px;
     margin: 16px;
     border-radius: 100%;
     border: 1px solid var(--tertiary-color);
+}
+
+.profile-information img.profile-photo[src$=".jpg"],
+.profile-information img.profile-photo[src$=".png"] {
+    box-sizing: border-box;
+    width: 126px;
+    height: 126px;
+    padding: 0;
 }
 
 .profile-information h4 {
